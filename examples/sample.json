@@ -1,0 +1,110 @@
+[
+  {
+    "Path": "Archive",
+    "Name": "Archive",
+    "Size": -1,
+    "MimeType": "inode/directory",
+    "ModTime": "2024-03-01T09:00:00Z",
+    "IsDir": true
+  },
+  {
+    "Path": "Documents",
+    "Name": "Documents",
+    "Size": -1,
+    "MimeType": "inode/directory",
+    "ModTime": "2024-04-11T18:22:31.512Z",
+    "IsDir": true
+  },
+  {
+    "Path": "Documents/Projects",
+    "Name": "Projects",
+    "Size": -1,
+    "MimeType": "inode/directory",
+    "ModTime": "2024-04-12T07:03:11Z",
+    "IsDir": true
+  },
+  {
+    "Path": "Documents/Projects/rclone-notes.txt",
+    "Name": "rclone-notes.txt",
+    "Size": 4821,
+    "MimeType": "text/plain; charset=utf-8",
+    "ModTime": "2024-04-12T07:03:11.912345678Z",
+    "IsDir": false,
+    "Hashes": {
+      "MD5": "1f0c8c2e2f7c40f0b1e6b1d4d1d7a0aa",
+      "SHA1": "f4b7c9e2a1d84b3c9f0e6a2d8c7b5e4f3a2b1c0d"
+    }
+  },
+  {
+    "Path": "Documents/quarterly report 2024 Q1.pdf",
+    "Name": "quarterly report 2024 Q1.pdf",
+    "Size": 1854320,
+    "MimeType": "application/pdf",
+    "ModTime": "2024-04-01T10:15:00+09:00",
+    "IsDir": false
+  },
+  {
+    "Path": "Documents/한글 문서/회의록 2024-05-01.txt",
+    "Name": "회의록 2024-05-01.txt",
+    "Size": 12034,
+    "MimeType": "text/plain; charset=utf-8",
+    "ModTime": "2024-05-01T23:45:10Z",
+    "IsDir": false
+  },
+  {
+    "Path": "Media",
+    "Name": "Media",
+    "Size": -1,
+    "MimeType": "inode/directory",
+    "ModTime": "2024-02-20T12:00:00Z",
+    "IsDir": true
+  },
+  {
+    "Path": "Media/Music",
+    "Name": "Music",
+    "Size": -1,
+    "MimeType": "inode/directory",
+    "ModTime": "2024-02-20T12:00:00Z",
+    "IsDir": true
+  },
+  {
+    "Path": "Media/Music/01 - Opening Theme.flac",
+    "Name": "01 - Opening Theme.flac",
+    "Size": 52839174,
+    "MimeType": "audio/flac",
+    "ModTime": "2023-11-30T21:10:05.25Z",
+    "IsDir": false
+  },
+  {
+    "Path": "Media/Music/02 - Ending Theme.flac",
+    "Name": "02 - Ending Theme.flac",
+    "Size": 41943040,
+    "MimeType": "audio/flac",
+    "ModTime": "2023-11-30T21:10:05.25Z",
+    "IsDir": false
+  },
+  {
+    "Path": "Media/film.mkv",
+    "Name": "film.mkv",
+    "Size": 3221225472,
+    "MimeType": "video/x-matroska",
+    "ModTime": "2024-01-05T08:00:00Z",
+    "IsDir": false
+  },
+  {
+    "Path": "loose/inside.txt",
+    "Name": "inside.txt",
+    "Size": 42,
+    "MimeType": "text/plain",
+    "ModTime": "2024-05-02T06:07:08Z",
+    "IsDir": false
+  },
+  {
+    "Path": "README.txt",
+    "Name": "README.txt",
+    "Size": 917,
+    "MimeType": "text/plain; charset=utf-8",
+    "ModTime": "2024-05-03T13:00:00Z",
+    "IsDir": false
+  }
+]

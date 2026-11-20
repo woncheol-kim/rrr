@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run rrr straight from the source tree.
+set -e
+here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m rrr "$@"
