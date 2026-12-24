@@ -4,9 +4,11 @@
 snapshot as a read-only virtual filesystem. It is inspired by `nnn`, but it
 never opens the files or the remote it describes: every byte it shows comes
 from the JSON file you give it. Besides an lsjson snapshot, it can also
-browse the Telegram channel directory tree that cpjson.py created,
-reconstructed from the scan cache inside a cpjson state file
-(`--state`, see below). Either way it is strictly read-only and never
+browse the Telegram channel directory tree that
+[cpjson.py](https://github.com/woncheol-kim/tgfuse-fork) — the mountless
+copy script from the [tgfuse-fork](https://github.com/woncheol-kim/tgfuse-fork)
+repository — created, reconstructed from the scan cache inside a cpjson
+state file (`--state`, see below). Either way it is strictly read-only and never
 talks to rclone or Telegram.
 
 ```
@@ -86,7 +88,9 @@ python3 -m rrr --state cpjson_2018.state.json --dump-lsjson out.json
 python3 -m rrr out.json
 ```
 
-A cpjson.py state JSON whose `scan` cache looks like:
+`cpjson.py` is the mountless copy script from the
+[tgfuse-fork](https://github.com/woncheol-kim/tgfuse-fork) repository.
+This mode reads a cpjson.py state JSON whose `scan` cache looks like:
 
 ```json
 {"scan": {"max_id": 30443,
