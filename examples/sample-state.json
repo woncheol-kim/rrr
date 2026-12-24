@@ -1,0 +1,138 @@
+{
+ "scan": {
+  "max_id": 213,
+  "docs": [
+   {
+    "id": 101,
+    "name": "2018",
+    "size": 1,
+    "kind": "directory",
+    "parent_id": "root",
+    "directory_id": "84ddfb34126fc3a48ee38d7044e87276",
+    "dir_name": "2018"
+   },
+   {
+    "id": 102,
+    "name": "2018 Competition",
+    "size": 1,
+    "kind": "directory",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276",
+    "directory_id": "fae8a6c3f9c5549aad2d5e337e06d0b8",
+    "dir_name": "2018 Competition"
+   },
+   {
+    "id": 103,
+    "name": "2nd Round",
+    "size": 1,
+    "kind": "directory",
+    "parent_id": "fae8a6c3f9c5549aad2d5e337e06d0b8",
+    "directory_id": "6bb2a127815a622c6d2891bec9e68a53",
+    "dir_name": "2nd Round"
+   },
+   {
+    "id": 104,
+    "name": "empty dir",
+    "size": 1,
+    "kind": "directory",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276",
+    "directory_id": "76066f874d35d93ae4d0838dce426f10",
+    "dir_name": "empty dir"
+   },
+   {
+    "id": 201,
+    "name": "1.mp4",
+    "size": 1722088155,
+    "kind": "file",
+    "parent_id": "6bb2a127815a622c6d2891bec9e68a53"
+   },
+   {
+    "id": 202,
+    "name": "big concert.mp4.part.001",
+    "size": 1992294400,
+    "kind": "file",
+    "parent_id": "6bb2a127815a622c6d2891bec9e68a53"
+   },
+   {
+    "id": 203,
+    "name": "big concert.mp4.part.002",
+    "size": 500000000,
+    "kind": "file",
+    "parent_id": "6bb2a127815a622c6d2891bec9e68a53"
+   },
+   {
+    "id": 204,
+    "name": "legacy.mkv.part001",
+    "size": 1887436800,
+    "kind": "file",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276"
+   },
+   {
+    "id": 205,
+    "name": "legacy.mkv.part002",
+    "size": 100000000,
+    "kind": "file",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276"
+   },
+   {
+    "id": 206,
+    "name": "broken.mp4.part.001",
+    "size": 1992294400,
+    "kind": "file",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276"
+   },
+   {
+    "id": 207,
+    "name": "broken.mp4.part.003",
+    "size": 12345,
+    "kind": "file",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276"
+   },
+   {
+    "id": 208,
+    "name": "notes.txt",
+    "size": 1234,
+    "kind": "file",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276"
+   },
+   {
+    "id": 209,
+    "name": "notes.txt",
+    "size": 1234,
+    "kind": "file",
+    "parent_id": "84ddfb34126fc3a48ee38d7044e87276"
+   },
+   {
+    "id": 210,
+    "name": "04_28_18_Jiyoung_Choi,_Yale_University_02_Debussy_Cello_Sonata_in.mp4",
+    "size": 895379895,
+    "kind": "file",
+    "parent_id": "6bb2a127815a622c6d2891bec9e68a53"
+   },
+   {
+    "id": 211,
+    "name": "orphan.flac",
+    "size": 300000000,
+    "kind": "file",
+    "parent_id": "cf5ca3d056fef66118c1e7cfd8e27ac1"
+   },
+   {
+    "id": 212,
+    "name": "lost sub",
+    "size": 1,
+    "kind": "directory",
+    "parent_id": "cf5ca3d056fef66118c1e7cfd8e27ac1",
+    "directory_id": "9e5602dff5edb59f6df0f73f3101ef8b",
+    "dir_name": "lost sub"
+   },
+   {
+    "id": 213,
+    "name": "inside orphan.txt",
+    "size": 42,
+    "kind": "file",
+    "parent_id": "9e5602dff5edb59f6df0f73f3101ef8b"
+   }
+  ]
+ },
+ "completed": {},
+ "directories": {}
+}
