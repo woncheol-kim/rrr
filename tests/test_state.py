@@ -148,6 +148,101 @@ class DuplicateAndOrphanTest(unittest.TestCase):
         self.assertIn("[orphans]/", paths[0])
 
 
+class OverlayTest(unittest.TestCase):
+    """directories/completed records overlay the stale scan cache."""
+
+    def make(self, docs, directories=None, completed=None):
+        state = {"scan": {"max_id": 999, "docs": docs},
+                 "directories": directories or {},
+                 "completed": completed or {}}
+        entries, issues, stats = state_to_entries(state)
+        fs = build_vfs(entries)
+        return fs, issues, stats
+
+    def test_current_run_uploads_visible(self):
+        # Scan cache stops at the 2018 marker; the run then created a
+        # subdir and uploaded into it.  Both must show via overlay.
+        fs, issues, stats = self.make(
+            [dir_doc(1, "2018")],
+            directories={
+                "2018": {"directory_id": did("2018"), "message_id": 1},
+                "2018/New": {"directory_id": did("2018/New"),
+                             "message_id": 50},
+            },
+            completed={
+                "2018/New/fresh.mp4#1": {
+                    "upload_name": "fresh.mp4", "size": 123,
+                    "message_id": 51},
+            })
+        self.assertEqual(issues, [])
+        self.assertEqual(stats["overlay_directories"], 1)
+        self.assertEqual(stats["overlay_files"], 1)
+        node = fs.by_path["2018/New/fresh.mp4"]
+        self.assertEqual(node.size, 123)
+        self.assertEqual(node.meta["TelegramMessageId"], 51)
+        self.assertEqual(node.meta["Source"], "completed")
+        self.assertEqual(fs.by_path["2018/New"].meta["Source"],
+                         "directories")
+
+    def test_already_scanned_records_not_duplicated(self):
+        docs = [dir_doc(1, "2018"), file_doc(2, "a.txt", 7, "2018")]
+        fs, issues, stats = self.make(
+            docs,
+            directories={"2018": {"directory_id": did("2018"),
+                                  "message_id": 1}},
+            completed={"2018/a.txt#1": {"upload_name": "a.txt",
+                                        "size": 7, "message_id": 2}})
+        self.assertEqual(issues, [])
+        self.assertEqual(stats["overlay_directories"], 0)
+        self.assertEqual(stats["overlay_files"], 0)
+        self.assertEqual(fs.file_count, 1)
+        self.assertEqual(stats["duplicates"], 0)
+
+    def test_no_message_id_deduped_by_identity(self):
+        docs = [dir_doc(1, "2018"), file_doc(2, "a.txt", 7, "2018")]
+        fs, _i, stats = self.make(
+            docs,
+            directories={"2018": {"directory_id": did("2018"),
+                                  "message_id": None}},
+            completed={"2018/a.txt#1": {"upload_name": "a.txt",
+                                        "size": 7, "message_id": None},
+                       "2018/b.txt#1": {"upload_name": "b.txt",
+                                        "size": 8, "message_id": None}})
+        self.assertEqual(stats["overlay_directories"], 0)
+        self.assertEqual(stats["overlay_files"], 1)
+        self.assertIn("2018/b.txt", fs.by_path)
+        self.assertEqual(stats["duplicates"], 0)
+
+    def test_overlay_part_joins_scanned_part_set(self):
+        docs = [dir_doc(1, "2018"),
+                file_doc(2, "big.mp4.part.001", 1000, "2018")]
+        fs, issues, _s = self.make(
+            docs,
+            completed={"2018/big.mp4#2": {
+                "upload_name": "big.mp4.part.002", "size": 500,
+                "message_id": 60}})
+        node = fs.by_path["2018/big.mp4"]
+        self.assertEqual(node.size, 1500)
+        self.assertEqual(node.meta["TelegramMessageIds"], [2, 60])
+        self.assertEqual(node.meta["Source"], "scan+completed")
+        self.assertFalse(node.meta["BrokenPartSet"])
+        self.assertEqual(issues, [])
+
+    def test_hash_in_filename_and_malformed_records(self):
+        fs, issues, stats = self.make(
+            [dir_doc(1, "2018")],
+            directories={"bad": "not-a-record"},
+            completed={
+                "2018/track #1.mp3#1": {
+                    "upload_name": "track #1.mp3", "size": 9,
+                    "message_id": 70},
+                "broken": 42,
+            })
+        self.assertIn("2018/track #1.mp3", fs.by_path)
+        self.assertEqual(stats["overlay_files"], 1)
+        self.assertIn("malformed", issue_text(issues))
+
+
 class NameAndInputTest(unittest.TestCase):
     def test_truncated_name_flagged(self):
         name = ("04_28_18_Jiyoung_Choi,_Yale_University_02_Debussy_"

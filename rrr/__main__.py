@@ -76,6 +76,9 @@ def _print_check(fs):
     if stats:
         print("scan watermark max_id: {}".format(stats["max_id"]))
         print("scan docs: {}".format(stats["docs"]))
+        print("state overlay (not in scan cache): {} directories, "
+              "{} files".format(stats.get("overlay_directories", 0),
+                                stats.get("overlay_files", 0)))
     print("directories: {}".format(fs.dir_count))
     print("files: {}".format(fs.file_count))
     print("total bytes: {}".format(fs.total_bytes))

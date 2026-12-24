@@ -20,12 +20,18 @@ rrr's :func:`rrr.vfs.build_vfs` with lsjson-style entries whose extra
 fields (message ids, parent id, part list) are preserved as metadata,
 so Enter-on-file shows them.
 
-Nothing here touches Telegram: the tree is exactly as stale as the
-scan cache in the state file (see ``scan.max_id``).
+Nothing here touches Telegram.  The scan cache only advances when
+cpjson.py starts and scans, so on top of it this module overlays the
+state file's own ``directories``/``completed`` records (markers and
+uploads this state recorded, including ones from a run still in
+progress) whose message ids are not in the cache yet.  Uploads by
+other state files or uploaders after the last scan still only appear
+once a cpjson.py run refreshes the cache (see ``scan.max_id``).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 
@@ -61,6 +67,119 @@ def _part_info(name):
     return match.group("base"), int(match.group("num"))
 
 
+def _directory_id(path):
+    """cpjson.py's deterministic directory id: MD5 of the full path."""
+    return hashlib.md5(path.encode("utf-8")).hexdigest()
+
+
+def _parent_id_of(path):
+    parent = path.rsplit("/", 1)[0] if "/" in path else ""
+    return _directory_id(parent) if parent else ROOT_DIRECTORY_ID
+
+
+def _overlay_docs(state, docs, issues):
+    """Synthesise scan-style docs from directories/completed records.
+
+    cpjson.py records every marker it creates in ``state["directories"]``
+    (full path -> {directory_id, message_id}) and every uploaded part
+    in ``state["completed"]`` ("full/path#part" -> {upload_name, size,
+    message_id}) as it goes, while ``scan.docs`` only catches up at
+    the next run's opening scan.  Overlaying the records whose message
+    id is not in the cache makes a still-running (or just-finished)
+    upload visible when the state file is reopened, instead of only
+    after the next cpjson.py start.  Records without a message id are
+    deduplicated against the cache by directory id / parent+name+size
+    so they cannot double up with an already-scanned entry.
+
+    Returns ``(extra_docs, n_directories, n_files)``.
+    """
+    scan_ids = {d["id"] for d in docs
+                if isinstance(d, dict) and _is_int(d.get("id"))}
+    scan_dir_ids = {d.get("directory_id") for d in docs
+                    if isinstance(d, dict) and d.get("kind") == "directory"}
+    scan_file_keys = {(d.get("parent_id"), d.get("name"), d.get("size"))
+                      for d in docs
+                      if isinstance(d, dict) and d.get("kind") == "file"}
+    extra = []
+    n_dirs = n_files = 0
+
+    directories = state.get("directories")
+    if directories is not None and not isinstance(directories, dict):
+        issues.add("warning",
+                   "state['directories'] is not an object; overlay "
+                   "of recorded markers skipped")
+        directories = None
+    for path, record in sorted((directories or {}).items()):
+        if not isinstance(path, str) or not path.strip("/") \
+                or not isinstance(record, dict):
+            issues.add("warning",
+                       "malformed directories record {!r}; ignored in "
+                       "overlay".format(path))
+            continue
+        path = path.strip("/")
+        msg_id = record.get("message_id")
+        did = record.get("directory_id")
+        if not isinstance(did, str) or not did:
+            did = _directory_id(path)
+        if _is_int(msg_id) and msg_id in scan_ids:
+            continue
+        if not _is_int(msg_id) and did in scan_dir_ids:
+            continue
+        extra.append({
+            "id": msg_id if _is_int(msg_id) else None,
+            "name": path.rsplit("/", 1)[-1],
+            "size": 1,
+            "kind": "directory",
+            "parent_id": _parent_id_of(path),
+            "directory_id": did,
+            "dir_name": path.rsplit("/", 1)[-1],
+            "source": "directories",
+        })
+        n_dirs += 1
+
+    completed = state.get("completed")
+    if completed is not None and not isinstance(completed, dict):
+        issues.add("warning",
+                   "state['completed'] is not an object; overlay of "
+                   "recorded uploads skipped")
+        completed = None
+    for key, record in sorted((completed or {}).items()):
+        if not isinstance(key, str) or not isinstance(record, dict):
+            issues.add("warning",
+                       "malformed completed record {!r}; ignored in "
+                       "overlay".format(key))
+            continue
+        # Keys are "full/path#part_index"; the path itself may hold '#'.
+        path, sep, part = key.rpartition("#")
+        if not sep or not part.isdigit():
+            path = key
+        path = path.strip("/")
+        if not path:
+            issues.add("warning",
+                       "completed record {!r} has no path; ignored in "
+                       "overlay".format(key))
+            continue
+        msg_id = record.get("message_id")
+        name = record.get("upload_name") or path.rsplit("/", 1)[-1]
+        parent_id = _parent_id_of(path)
+        if _is_int(msg_id) and msg_id in scan_ids:
+            continue
+        if not _is_int(msg_id) and (parent_id, name,
+                                    record.get("size")) in scan_file_keys:
+            continue
+        extra.append({
+            "id": msg_id if _is_int(msg_id) else None,
+            "name": str(name),
+            "size": record.get("size"),
+            "kind": "file",
+            "parent_id": parent_id,
+            "source": "completed",
+        })
+        n_files += 1
+
+    return extra, n_dirs, n_files
+
+
 def state_to_entries(state):
     """Convert a decoded cpjson state dict to lsjson-style entries.
 
@@ -78,11 +197,16 @@ def state_to_entries(state):
         raise ListingError(
             "no scan cache found: expected state['scan']['docs'] to be a "
             "list (run cpjson.py once so it scans the channel first)")
-    docs = scan["docs"]
+    docs = list(scan["docs"])
     issues = _Issues()
+    overlay, overlay_dirs, overlay_files = _overlay_docs(
+        state, docs, issues)
+    docs.extend(overlay)
     stats = {
         "max_id": scan.get("max_id"),
-        "docs": len(docs),
+        "docs": len(scan["docs"]),
+        "overlay_directories": overlay_dirs,
+        "overlay_files": overlay_files,
         "directories": 0,
         "files": 0,
         "parts_grouped": 0,
@@ -189,6 +313,7 @@ def state_to_entries(state):
             "DirectoryId": did,
             "ParentId": doc.get("parent_id"),
             "Orphan": did in orphan_dirs,
+            **({"Source": doc["source"]} if doc.get("source") else {}),
         })
 
     # --- files: group split parts, flag duplicates/orphans ----------
@@ -265,7 +390,9 @@ def state_to_entries(state):
                        "file {!r} (message {}) has no usable size; "
                        "assuming 0".format(doc.get("name"), doc.get("id")))
         add_file(doc, doc.get("name") or "(unnamed)", size,
-                 {"TelegramMessageId": doc.get("id")})
+                 {"TelegramMessageId": doc.get("id"),
+                  **({"Source": doc["source"]}
+                     if doc.get("source") else {})})
 
     for (parent_id, base), parts in sorted(
             groups.items(), key=lambda kv: (str(kv[0][0]), kv[0][1])):
@@ -290,14 +417,18 @@ def state_to_entries(state):
                 "broken part set for {!r} under parent {}: {}".format(
                     base, parent_id, "; ".join(broken)))
         stats["parts_grouped"] += len(numbered)
+        sources = {p.get("source") for _n, p in numbered}
         add_file(numbered[0][1], base, total, {
             "TelegramMessageIds": [p.get("id") for _n, p in numbered],
             "Parts": [
                 {"part": num, "name": p.get("name"),
-                 "size": p.get("size"), "message_id": p.get("id")}
+                 "size": p.get("size"), "message_id": p.get("id"),
+                 **({"source": p["source"]} if p.get("source") else {})}
                 for num, p in numbered
             ],
             "BrokenPartSet": bool(broken),
+            **({"Source": "completed" if sources == {"completed"}
+                else "scan+completed"} if "completed" in sources else {}),
         })
 
     return entries, issues.items, stats

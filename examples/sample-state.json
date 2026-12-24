@@ -133,6 +133,26 @@
    }
   ]
  },
- "completed": {},
- "directories": {}
+ "completed": {
+  "2018/notes.txt#1": {
+   "upload_name": "notes.txt",
+   "size": 1234,
+   "message_id": 208
+  },
+  "2018/New uploads/fresh.mp4#1": {
+   "upload_name": "fresh.mp4",
+   "size": 424242,
+   "message_id": 302
+  }
+ },
+ "directories": {
+  "2018": {
+   "directory_id": "84ddfb34126fc3a48ee38d7044e87276",
+   "message_id": 101
+  },
+  "2018/New uploads": {
+   "directory_id": "fe3a1c69888130cc75c3a94a93ea3c5d",
+   "message_id": 301
+  }
+ }
 }

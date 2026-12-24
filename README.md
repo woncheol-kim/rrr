@@ -104,7 +104,14 @@ This mode reads a cpjson.py state JSON whose `scan` cache looks like:
 Paths are reconstructed by walking directory-marker parent chains
 (root parent id is the literal `"root"`). A state file without a scan
 cache is rejected with a clear error — run cpjson.py once so it scans
-the channel first. `Enter` on a file shows its preserved metadata:
+the channel first. On top of the scan cache, the state's own
+`directories`/`completed` records are overlaid: markers and uploads
+that this state recorded but the cache has not caught up with yet
+(for example from a cpjson.py run still in progress) are shown too,
+marked `Source: directories`/`completed` in their metadata, and
+`--check` reports how many entries came from the overlay. Reopen the
+state file to pick up newer records; there is no live reload.
+`Enter` on a file shows its preserved metadata:
 Telegram message id(s), parent id, and for split files the full part
 list.
 
@@ -228,7 +235,8 @@ restoration, filtering, and whole-snapshot search. `tests/test_state.py`
 covers the cpjson state adapter: path reconstruction, empty directories,
 duplicate markers, parent cycles, dotted and legacy part grouping, broken
 part sets, duplicate files, orphan files/directories, truncated-name
-flagging, and state loading.
+flagging, the directories/completed overlay over a stale scan
+cache, and state loading.
 
 ## Architecture
 
@@ -253,12 +261,12 @@ The state layer has no curses dependency, which keeps it directly testable.
   happens to contain them; standard `rclone lsjson` does not.
 - Timestamps are displayed in the offset rclone recorded; they are not
   converted to the local timezone.
-- In `--state` mode the tree is a snapshot of the scan cache: it reflects
-  the channel only up to `scan.max_id` (shown by `--check`) and only as
-  of the last cpjson.py run that updated that state file. Files uploaded
-  afterwards — by cpjson.py with a different state file, a FUSE uploader,
-  or by hand — do not appear until a cpjson run refreshes the cache. For
-  a current view, re-run cpjson.py (its incremental scan updates the
+- In `--state` mode the tree is the scan cache (channel only up to
+  `scan.max_id`, shown by `--check`) plus this state's own
+  `directories`/`completed` overlay. Files uploaded after the last
+  scan by cpjson.py with a *different* state file, a FUSE uploader, or
+  by hand do not appear until a cpjson run refreshes the cache. For a
+  current view, re-run cpjson.py (its incremental scan updates the
   cache) or `--rescan` for a full one.
 - Each state file covers one channel/tree; there is no merging of several
   state files.
